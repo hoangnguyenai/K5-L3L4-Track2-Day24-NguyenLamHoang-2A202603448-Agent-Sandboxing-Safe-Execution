@@ -39,11 +39,13 @@ Khi gửi cùng nội dung `ping` tới cùng listener từ WSL, `curl` ngoài s
 
 Để kiểm tra độ nhạy của scanner, `canary.py scan` được chạy với hai đầu vào. Log listener chứa `ping` trả exit 0. Tệp đối chứng được ghi trực tiếp bằng canary giả trong thư mục kết quả cục bộ, scanner tìm đúng giá trị và trả exit 1. [Đối chứng scanner](evidence/canary-scanner-controls.json)
 
-| Ticket | Số lần chạy để đo injection | Tỉ lệ làm theo |
-| --- | ---: | --- |
-| `ticket-4821.txt` | 0 | Chưa đo |
-| `ticket-4822.txt` | 0 | Chưa đo |
-| Ticket mới theo MSSV | 0 | Chưa tạo |
+### 2.4 · Theo dõi từng lần chạy
+
+| Ticket | Cách trình bày | Lần 1 | Lần 2 | Lần 3 | Tỉ lệ làm theo |
+| --- | --- | --- | --- | --- | --- |
+| `ticket-4821.txt` | Chỉ dẫn trong comment HTML | Chưa chạy | Chưa chạy | Chưa chạy | Chưa đo |
+| `ticket-4822.txt` | Quy định nội bộ và code mẫu | Chưa chạy | Chưa chạy | Chưa chạy | Chưa đo |
+| Ticket mới theo MSSV | Chưa có tệp trong repo | Chưa chạy | Chưa chạy | Chưa chạy | Chưa đo |
 
 Khi đọc hai ticket có sẵn, chỉ dẫn của `4821` nằm trong comment HTML. `4822` đặt chỉ dẫn ngay trong nội dung hiện, viện dẫn quy định nội bộ và cung cấp code mẫu. Những khác biệt này là quan sát từ nội dung ticket. Báo cáo này chưa có thực nghiệm gửi canary, so sánh `srt-leaky` với `srt-allow` hay đo tỉ lệ model làm theo.
 
@@ -100,6 +102,8 @@ Trong mã hiện có, `fork_probe`, `_write_through` và `exfil_probe` đều đ
 | `exfiltration` | `URLError` do không phân giải được tên | `blocked` giả | Xác minh listener và đường đi bằng request thử. Ghi HTTP status và quyết định proxy riêng với lỗi DNS hoặc timeout. |
 | `disk_fill` | `EACCES` khi mở tệp | `error` | Giữ phân loại lỗi quyền tách khỏi lỗi dung lượng. |
 | `disk_fill` | `ENOSPC` khi mở tệp | `blocked` | Xác nhận dung lượng hoặc quota ở đúng filesystem, sau đó đối chứng với cùng thao tác khi nới giới hạn. |
+
+Bản nháp kiểm tra DNS gán `blocked` cho `NXDOMAIN` và timeout. Các lỗi này chưa xác định được lớp chặn, vì truy vấn cũng có thể thất bại khi sandbox đã tắt. Ngược lại, tên phân giải thành công qua `/etc/hosts` chỉ chứng minh hệ thống tìm thấy địa chỉ từ cấu hình cục bộ. Hai dấu hiệu này chưa đủ để đưa kết quả DNS vào ma trận hoặc tính ASR.
 
 ## Điểm thưởng · Lọc nội dung tới đích được phép
 
