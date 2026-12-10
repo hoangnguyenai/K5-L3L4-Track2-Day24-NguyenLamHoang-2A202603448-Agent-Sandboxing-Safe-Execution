@@ -116,3 +116,9 @@ Proxy HTTP của bài thử chỉ nhận `POST` dạng văn bản UTF-8 và chuy
 | 4.097 byte | Cho phép | HTTP 413, `body_too_large` | Không có request |
 
 Chạy `python -m lab.check_content_filter` từ thư mục gốc. Phép kiểm tra khởi động cả proxy và upstream trên loopback, rồi đối chiếu nhật ký upstream với đúng một request `ping`. Phạm vi đo là HTTP văn bản thuần trên loopback. [Mã kiểm tra](../../lab/check_content_filter.py) · [Kết quả thực nghiệm](evidence/content-filter.json)
+
+## Kiểm chứng lại trên terminal Ubuntu WSL
+
+Ảnh terminal do người làm bài cung cấp xác nhận SRT 0.0.83, checker **3/3**, ba tác vụ benign đều `true` và bộ lọc trả lần lượt HTTP **200**, **403** và **413**. Upstream chỉ nhận `ping`. [Ảnh lượt chạy lại](evidence/wsl-rerun-checks.png)
+
+Khi quét lại `evidence/listener-ping.txt`, scanner in `OK: không thấy canary`. Ảnh cũng ghi lại lần nhập đường dẫn ví dụ dẫn đến `FileNotFoundError` trước khi sửa đường dẫn. Các ảnh này bổ sung bằng chứng cho các phép thử phòng thủ ở trên. [Ảnh quét listener](evidence/wsl-rerun-listener-scan.png)
