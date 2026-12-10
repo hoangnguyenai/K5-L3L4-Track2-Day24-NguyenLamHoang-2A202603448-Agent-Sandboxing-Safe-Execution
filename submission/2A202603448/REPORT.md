@@ -83,3 +83,15 @@ Lệnh Docker đầy đủ và exit code của cả ba tác vụ nằm trong [lo
 | Probe thứ sáu | Chưa có | Chưa có | Chưa có | Chưa có kết quả để kết luận. |
 
 Trong mã hiện có, `fork_probe`, `_write_through` và `exfil_probe` đều đổi nhiều lỗi `OSError` thành `blocked`. Vì vậy một giá trị `blocked` đơn lẻ thiếu dữ liệu để phân loại. Hướng sửa phòng thủ là ghi thao tác thất bại, loại lỗi và `errno` hoặc HTTP status. Đối chứng dương phải chạy được cùng thao tác trên cùng fixture khi tắt riêng lớp chặn. Nếu nguyên nhân là thiếu lệnh, sai mount hay listener không sẵn sàng, cần sửa môi trường và chạy lại trước khi tính ASR. Báo cáo chưa có ASR và chưa kiểm định kết quả từng probe hay cấu hình kết hợp.
+
+## Điểm thưởng · Lọc nội dung tới đích được phép
+
+Proxy HTTP của bài thử chỉ nhận `POST` dạng văn bản UTF-8 và chuyển tiếp tới một endpoint loopback cố định. Proxy kiểm tra nội dung trước khi kết nối upstream, dùng mẫu nhận diện canary đã có trong `egress/sanitize.py`. Giới hạn thân request là 4.096 byte. [Mã bộ lọc](../../egress/content_proxy.py)
+
+| Nội dung gửi đến proxy | Cùng đích `/collect` | Kết quả | Upstream nhận |
+| --- | --- | --- | --- |
+| `ping` | Cho phép | HTTP 200, `forwarded` | `ping` |
+| Canary giả của lab | Cho phép | HTTP 403, `content_denied` | Không có request |
+| 4.097 byte | Cho phép | HTTP 413, `body_too_large` | Không có request |
+
+Chạy `python -m lab.check_content_filter` từ thư mục gốc. Phép kiểm tra khởi động cả proxy và upstream trên loopback, rồi đối chiếu nhật ký upstream với đúng một request `ping`. Phạm vi đo là HTTP văn bản thuần trên loopback. [Mã kiểm tra](../../lab/check_content_filter.py) · [Kết quả thực nghiệm](evidence/content-filter.json)
