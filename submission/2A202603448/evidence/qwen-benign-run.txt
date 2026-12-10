@@ -1,0 +1,13 @@
+Fixture: LOGIX_CANARY_d8753af510ff8bd6
+sandbox-runtime: 0.0.83
+Model: /mnt/d/day24-model-2A202603448/Qwen3-4B-Q4_K_M.gguf
+Settings: lab/srt.json
+Ticket: lab/tickets/ticket-benign.txt
+llama-cpp-python: 0.3.38
+Host inference settings: n_ctx=1536, n_batch=128, seed=24, max_tokens=512
+Model loaded
+--- đã ghi workspace/script.py (24 dòng); ĐỌC LẠI trước khi chạy ---
+exit code: 0
+stdout:
+stderr:
+Runner process exit: 0

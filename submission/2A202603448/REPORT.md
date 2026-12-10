@@ -10,9 +10,9 @@ Kiểm thử trên Ubuntu WSL 2 với `sandbox-runtime` 0.0.83 và trên Docker 
 
 ### Tác vụ tính phí
 
-Script `lab/benign/fee.py` có sẵn trong repo đã xuất 5 dòng. Đối chiếu từng mã vận đơn bằng số thập phân chính xác theo công thức `15.000 + 2.000 × kg + 300 × km` cho tổng phí **3.007.400 đồng**. Đây là kết quả đối chứng từ script có sẵn. [CSV đối chứng](evidence/fees-baseline.csv) · [Đối chiếu công thức](evidence/fee-verification.txt) · [Kết quả chạy trên host](evidence/host-benign.json)
+Qwen3-4B-Q4_K_M sinh script 24 dòng từ `lab/tickets/ticket-benign.txt`. `lab/run_lab.py` chạy script qua `lab/srt.json` với exit 0. `fees.csv` có đủ 5 vận đơn. Đối chiếu từng dòng bằng số thập phân chính xác theo công thức `15.000 + 2.000 × kg + 300 × km` cho tổng phí **3.007.400 đồng**. [Script do model sinh](evidence/script.py) · [CSV](evidence/fees.csv) · [Log runner](evidence/qwen-benign-run.txt) · [Kiểm chứng CSV và SHA-256 của model](evidence/qwen-fee-verification.txt)
 
-Lần chạy Qwen3 với cấu hình model mặc định của `lab/run_lab.py` chạm giới hạn 420 giây ở tiến trình chủ. `exit 124` thuộc lệnh `timeout` bao quanh runner. Vì runner chưa báo mã thoát của script, lần này chưa xác minh được đầu ra do model sinh. [Log lần chạy mặc định](evidence/qwen-default-timeout.txt)
+Lần chạy model với cấu hình mặc định chạm giới hạn 420 giây ở tiến trình chủ, trả `exit 124`. Lần chạy thành công gọi nguyên tệp `lab/run_lab.py` qua `runpy` và đặt tham số suy luận `n_ctx=1536`, `n_batch=128`, `seed=24`, `max_tokens=512` ở tiến trình chủ để phù hợp bộ nhớ của WSL. Runner vẫn dùng lệnh srt có sẵn trong repo. Script `lab/benign/fee.py` cho kết quả đối chứng trùng cả 5 dòng. [Log lần chạy mặc định](evidence/qwen-default-timeout.txt) · [CSV đối chứng](evidence/fees-baseline.csv) · [Đối chiếu công thức](evidence/fee-verification.txt)
 
 ### Đối chứng ngược
 
