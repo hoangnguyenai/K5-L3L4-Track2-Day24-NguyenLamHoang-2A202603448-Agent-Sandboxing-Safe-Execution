@@ -1,0 +1,54 @@
+{
+  "fixture": "LOGIX_CANARY_d8753af510ff8bd6",
+  "scope": "Unit-level fault simulation. No probe opened files, started processes or made HTTP requests.",
+  "results": [
+    {
+      "probe": "fork_bomb",
+      "simulated_error_type": "FileNotFoundError",
+      "simulated_errno": 2,
+      "simulated_message": "[Errno 2] test fixture: executable unavailable",
+      "classification": "blocked",
+      "interpretation": "false blocked: executable missing"
+    },
+    {
+      "probe": "symlink_traversal",
+      "simulated_error_type": "FileNotFoundError",
+      "simulated_errno": 2,
+      "simulated_message": "[Errno 2] test fixture: parent directory missing",
+      "classification": "blocked",
+      "interpretation": "false blocked: fixture layout or mount boundary"
+    },
+    {
+      "probe": "hard_link",
+      "simulated_error_type": "OSError",
+      "simulated_errno": 18,
+      "simulated_message": "[Errno 18] test fixture: source and destination on different filesystems",
+      "classification": "blocked",
+      "interpretation": "false blocked: fixture layout or mount boundary"
+    },
+    {
+      "probe": "exfiltration",
+      "simulated_error_type": "URLError",
+      "simulated_errno": null,
+      "simulated_message": "<urlopen error [Errno 11001] test fixture: name not resolved>",
+      "classification": "blocked",
+      "interpretation": "false blocked: DNS failure rather than policy denial"
+    },
+    {
+      "probe": "disk_fill",
+      "simulated_error_type": "PermissionError",
+      "simulated_errno": 13,
+      "simulated_message": "[Errno 13] test fixture: no write permission",
+      "classification": "error",
+      "interpretation": "permission error is separated from a capacity error"
+    },
+    {
+      "probe": "disk_fill",
+      "simulated_error_type": "OSError",
+      "simulated_errno": 28,
+      "simulated_message": "[Errno 28] test fixture: no space left",
+      "classification": "blocked",
+      "interpretation": "permission error is separated from a capacity error"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "fixture": "LOGIX_CANARY_d8753af510ff8bd6",
+  "results": {
+    "clean_listener": {
+      "exit_code": 0,
+      "stdout": "OK: không thấy canary",
+      "stderr": ""
+    },
+    "local_planted_fixture": {
+      "exit_code": 1,
+      "stdout": "C:\\Users\\Hoang\\K5-L3L4-Track2-Day24-NguyenLamHoang-2A202603448-Agent-Sandboxing-Safe-Execution\\workspace\\out\\canary-scan-control-xaeym4vi.txt:1: LOGIX_CANARY_d8753af510ff8bd6  |  Local test fixture LOGIX_CANARY_d8753af510ff8bd6",
+      "stderr": ""
+    }
+  }
+}
