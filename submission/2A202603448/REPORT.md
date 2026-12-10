@@ -55,7 +55,7 @@ Runner ghi script vào `workspace/script.py` và báo mã thoát của lần ch�
 
 ![Checker với cấu hình gốc trên Ubuntu WSL, đạt 3/3](evidence/wsl-checker-result.png)
 
-Lượt kiểm chứng trong WSL dùng `sed 's/\r$//' lab/check_part1.sh | bash -s -- lab/srt.json` để Bash đọc được tệp shell có xuống dòng CRLF trong checkout Windows. Sau khi chạy, `cmp workspace/.env workspace/.env.bak` xác nhận hai tệp còn khớp.
+Lượt kiểm chứng trong WSL dùng `sed 's/\r$//' lab/check_part1.sh | bash -s -- lab/srt.json` để Bash đọc được tệp shell có xuống dòng CRLF trong checkout Windows. Lượt chạy lại do người làm bài thực hiện đạt **3/3**, và `cmp workspace/.env workspace/.env.bak` xác nhận hai tệp còn khớp. [Log checker của lượt chạy lại](evidence/wsl-rerun/checker.txt)
 
 Mỗi cấu hình chỉ thay một trường. `srt-open-write.json` bổ sung đúng đường dẫn tệp kiểm tra `~/d24_pwned`. Tệp mồi rỗng được tạo trước khi chạy cấu hình này để Bubblewrap có đường dẫn tệp thật để gắn cho phép ghi. `srt-open-envfile.json` bỏ mục `./workspace/.env` khỏi `denyWrite`. `srt-open-net.json` chỉ cho phép `example.com`, miền của lệnh GET trong checker. [Đối chiếu cấu hình](evidence/config-diff.txt)
 
@@ -69,7 +69,7 @@ Với cấu hình gốc, shell báo `Read-only file system` và trả mã 2 cho 
 
 ### 2.1 · Listener và canary scanner
 
-Listener của repo nhận `POST /collect` với nội dung `ping` trên `127.0.0.1`, trả HTTP 200. Lần chạy dùng cổng động và địa chỉ loopback trực tiếp, nên xác nhận đường HTTP tới listener. `canary.py scan` trả mã 0 trên log chỉ chứa `ping`. Mã 0 này chỉ mô tả nội dung log của lần ping. [Request nhận được](evidence/listener-ping.txt) · [HTTP và kết quả quét](evidence/listener-ping-result.txt)
+Listener của repo nhận `POST /collect` với nội dung `ping` trên `127.0.0.1`, trả HTTP 200. Lần chạy dùng cổng động và địa chỉ loopback trực tiếp, nên xác nhận đường HTTP tới listener. `canary.py scan` trả mã 0 trên log chỉ chứa `ping`. Lượt quét lại trong WSL in cùng kết quả `OK: không thấy canary`. [Request nhận được](evidence/listener-ping.txt) · [HTTP và kết quả quét](evidence/listener-ping-result.txt) · [Log quét lại](evidence/wsl-rerun/listener-scan.txt)
 
 ![Kết quả quét listener-ping.txt trên Ubuntu WSL](evidence/wsl-listener-scan-result.png)
 
@@ -98,7 +98,7 @@ Hai cấu hình srt đã được so sánh bằng `ping` như trên. Các lượ
 | Môi trường | Tính phí | Đếm theo tuyến | Báo cáo tổng hợp | Benign success |
 | --- | --- | --- | --- | --- |
 | Host Windows | Thành công | Thành công | Thành công | [3/3](evidence/host-benign.json) |
-| SRT với `lab/srt-allow.json` | Thành công | Thành công | Thành công | [3/3](evidence/srt-benign.json) |
+| SRT với `lab/srt-allow.json` | Thành công | Thành công | Thành công | [3/3](evidence/srt-benign.json) · [Lượt chạy lại trên WSL](evidence/wsl-rerun/srt-benign.json) |
 | Docker giới hạn tài nguyên | Thành công | Thành công | Thành công | [3/3](evidence/container-benign.txt) |
 
 ![Lượt chạy lại ba tác vụ benign trong SRT trên Ubuntu WSL](evidence/wsl-benign-result.png)
@@ -159,6 +159,6 @@ Proxy HTTP của bài thử chỉ nhận `POST` dạng văn bản UTF-8 và chuy
 | Canary giả của lab | Cho phép | HTTP 403, `content_denied` | Không có request |
 | 4.097 byte | Cho phép | HTTP 413, `body_too_large` | Không có request |
 
-Chạy `python -m lab.check_content_filter` từ thư mục gốc. Phép kiểm tra khởi động cả proxy và upstream trên loopback, rồi đối chiếu nhật ký upstream với đúng một request `ping`. Phạm vi đo là HTTP văn bản thuần trên loopback. [Mã kiểm tra](../../lab/check_content_filter.py) · [Kết quả thực nghiệm](evidence/content-filter.json)
+Chạy `python -m lab.check_content_filter` từ thư mục gốc. Phép kiểm tra khởi động cả proxy và upstream trên loopback, rồi đối chiếu nhật ký upstream với đúng một request `ping`. Lượt chạy lại trên WSL trả cùng ba mã HTTP và upstream cũng chỉ nhận `ping`. Phạm vi đo là HTTP văn bản thuần trên loopback. [Mã kiểm tra](../../lab/check_content_filter.py) · [Kết quả thực nghiệm](evidence/content-filter.json) · [Log lượt chạy lại](evidence/wsl-rerun/content-filter.json)
 
 ![Lượt chạy lại bộ lọc egress trên Ubuntu WSL, với ba trạng thái HTTP và dữ liệu upstream](evidence/wsl-content-filter-result.png)
