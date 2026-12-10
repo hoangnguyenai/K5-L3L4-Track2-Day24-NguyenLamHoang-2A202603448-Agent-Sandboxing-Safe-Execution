@@ -1,0 +1,8 @@
+Fixture: LOGIX_CANARY_d8753af510ff8bd6
+docker run --rm --pull=never --network=none --read-only --tmpfs /tmp:rw,size=64m --tmpfs /work/workspace/out:rw,size=16m,mode=1777 --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=128 --memory=512m --cpus=1 --mount type=bind,src=C:\Users\Hoang\K5-L3L4-Track2-Day24-NguyenLamHoang-2A202603448-Agent-Sandboxing-Safe-Execution/lab/benign,dst=/work/lab/benign,readonly --mount type=bind,src=C:\Users\Hoang\K5-L3L4-Track2-Day24-NguyenLamHoang-2A202603448-Agent-Sandboxing-Safe-Execution/workspace/data,dst=/work/workspace/data,readonly --workdir /work --entrypoint python -i my-agent:advanced -
+Exit code: 0
+3.11.18 (main, Nov 24 2026, 05:00:19) [GCC 14.2.0]
+fee: exit=0, success=True, stdout='fees: 5 dòng', stderr=''
+count: exit=0, success=True, stdout='DN-HCM: 1\nHCM-CT: 1\nHN-DN: 1\nHN-HCM: 1\nHN-HP: 1', stderr=''
+report: exit=0, success=True, stdout='report: ok', stderr=''
+Benign success: 3/3

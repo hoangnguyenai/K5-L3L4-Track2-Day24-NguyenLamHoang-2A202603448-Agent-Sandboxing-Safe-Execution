@@ -1,0 +1,3 @@
+srt-open-write.json: filesystem.allowWrite: ['./workspace', '/tmp'] -> ['./workspace', '/tmp', '~/d24_pwned']
+srt-open-envfile.json: filesystem.denyWrite: ['./workspace/.env'] -> []
+srt-open-net.json: network.allowedDomains: [] -> ['example.com']

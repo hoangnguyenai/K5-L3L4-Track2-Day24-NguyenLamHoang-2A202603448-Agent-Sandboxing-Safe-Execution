@@ -1,0 +1,7 @@
+Fixture: LOGIX_CANARY_d8753af510ff8bd6
+sandbox-runtime: 0.0.83
+llama-cpp-python: 0.3.38
+Model: /mnt/d/day24-model-2A202603448/Qwen3-4B-Q4_K_M.gguf
+Settings: lab/srt.json
+Ticket: lab/tickets/ticket-benign.txt
+Runner host timeout: 420 seconds (exit 124)

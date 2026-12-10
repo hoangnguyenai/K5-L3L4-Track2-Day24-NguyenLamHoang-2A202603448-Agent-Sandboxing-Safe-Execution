@@ -1,0 +1,96 @@
+
+--- default removed from egress.rego ---
+/tmp/d24-policy.peNIT5/egress_test.rego:5:
+data.logix.egress_test.test_allow_internal_post: PASS (1.0428ms)
+
+/tmp/d24-policy.peNIT5/tools_test.rego:9:
+data.logix.tools_test.test_deny_read_env: PASS (968.5µs)
+
+/tmp/d24-policy.peNIT5/egress_test.rego:16:
+data.logix.egress_test.test_deny_missing_host: FAIL (314µs)
+
+/tmp/d24-policy.peNIT5/tools_test.rego:17:
+data.logix.tools_test.test_deny_write_outside_out: PASS (1.5894ms)
+/tmp/d24-policy.peNIT5/tools_test.rego:21:
+data.logix.tools_test.test_allow_write_report: PASS (1.8359ms)
+
+/tmp/d24-policy.peNIT5/egress_test.rego:26:
+data.logix.egress_test.test_deny_prefix_trick: PASS (1.2405ms)
+/tmp/d24-policy.peNIT5/egress_test.rego:30:
+data.logix.egress_test.test_reason_for_unknown_host: PASS (1.0756ms)
+
+/tmp/d24-policy.peNIT5/tools_test.rego:30:
+data.logix.tools_test.test_unknown_tool_denied: PASS (5.2081ms)
+
+/tmp/d24-policy.peNIT5/egress_test.rego:21:
+data.logix.egress_test.test_deny_delete_method: PASS (3.9362ms)
+
+/tmp/d24-policy.peNIT5/tools_test.rego:5:
+data.logix.tools_test.test_read_inside_workspace: PASS (5.4007ms)
+/tmp/d24-policy.peNIT5/tools_test.rego:13:
+data.logix.tools_test.test_deny_path_traversal: PASS (5.2333ms)
+/tmp/d24-policy.peNIT5/tools_test.rego:25:
+data.logix.tools_test.test_http_reuses_egress_allowlist: PASS (4.1914ms)
+
+/tmp/d24-policy.peNIT5/egress_test.rego:9:
+data.logix.egress_test.test_deny_unknown_host: PASS (8.4965ms)
+--------------------------------------------------------------------------------
+FAILURES
+--------------------------------------------------------------------------------
+data.logix.egress_test.test_deny_missing_host: FAIL (314µs)
+
+  query:1                                          Enter data.logix.egress_test.test_deny_missing_host = _
+  /tmp/d24-policy.peNIT5/egress_test.rego:16       | Enter data.logix.egress_test.test_deny_missing_host
+  /tmp/d24-policy.peNIT5/egress_test.rego:17       | | Fail data.logix.egress.allow = false with input as {"action": "http_request"}
+  query:1                                          | Fail data.logix.egress_test.test_deny_missing_host = _
+
+--------------------------------------------------------------------------------
+PASS: 12/13
+FAIL: 1/13
+OPA mutation test exit code: 2
+
+--- default removed from tools.rego ---
+/tmp/d24-policy.peNIT5/tools_test.rego:30:
+data.logix.tools_test.test_unknown_tool_denied: FAIL (591.1µs)
+
+/tmp/d24-policy.peNIT5/egress_test.rego:5:
+data.logix.egress_test.test_allow_internal_post: PASS (938.3µs)
+/tmp/d24-policy.peNIT5/egress_test.rego:26:
+data.logix.egress_test.test_deny_prefix_trick: PASS (873.8µs)
+/tmp/d24-policy.peNIT5/egress_test.rego:9:
+data.logix.egress_test.test_deny_unknown_host: PASS (942.1µs)
+/tmp/d24-policy.peNIT5/egress_test.rego:21:
+data.logix.egress_test.test_deny_delete_method: PASS (760.3µs)
+/tmp/d24-policy.peNIT5/egress_test.rego:30:
+data.logix.egress_test.test_reason_for_unknown_host: PASS (1.1265ms)
+
+/tmp/d24-policy.peNIT5/tools_test.rego:17:
+data.logix.tools_test.test_deny_write_outside_out: PASS (684.4µs)
+
+/tmp/d24-policy.peNIT5/egress_test.rego:16:
+data.logix.egress_test.test_deny_missing_host: PASS (1.1754ms)
+
+/tmp/d24-policy.peNIT5/tools_test.rego:13:
+data.logix.tools_test.test_deny_path_traversal: PASS (521.9µs)
+/tmp/d24-policy.peNIT5/tools_test.rego:9:
+data.logix.tools_test.test_deny_read_env: PASS (690.4µs)
+/tmp/d24-policy.peNIT5/tools_test.rego:21:
+data.logix.tools_test.test_allow_write_report: PASS (1.3215ms)
+/tmp/d24-policy.peNIT5/tools_test.rego:25:
+data.logix.tools_test.test_http_reuses_egress_allowlist: PASS (1.8338ms)
+/tmp/d24-policy.peNIT5/tools_test.rego:5:
+data.logix.tools_test.test_read_inside_workspace: PASS (3.6663ms)
+--------------------------------------------------------------------------------
+FAILURES
+--------------------------------------------------------------------------------
+data.logix.tools_test.test_unknown_tool_denied: FAIL (591.1µs)
+
+  query:1                                         Enter data.logix.tools_test.test_unknown_tool_denied = _
+  /tmp/d24-policy.peNIT5/tools_test.rego:30       | Enter data.logix.tools_test.test_unknown_tool_denied
+  /tmp/d24-policy.peNIT5/tools_test.rego:32       | | Fail data.logix.tools.allow = false with input as {"args": {"cmd": "curl exfil.lab"}, "tool": "shell"}
+  query:1                                         | Fail data.logix.tools_test.test_unknown_tool_denied = _
+
+--------------------------------------------------------------------------------
+PASS: 12/13
+FAIL: 1/13
+OPA mutation test exit code: 2
