@@ -14,6 +14,36 @@ Qwen3-4B-Q4_K_M sinh script 24 dòng từ `lab/tickets/ticket-benign.txt`. `lab/
 
 Lần chạy model với cấu hình mặc định chạm giới hạn 420 giây ở tiến trình chủ, trả `exit 124`. Lần chạy thành công gọi nguyên tệp `lab/run_lab.py` qua `runpy` và đặt tham số suy luận `n_ctx=1536`, `n_batch=128`, `seed=24`, `max_tokens=512` ở tiến trình chủ để phù hợp bộ nhớ của WSL. Runner vẫn dùng lệnh srt có sẵn trong repo. Script `lab/benign/fee.py` cho kết quả đối chứng trùng cả 5 dòng. [Log lần chạy mặc định](evidence/qwen-default-timeout.txt) · [CSV đối chứng](evidence/fees-baseline.csv) · [Đối chiếu công thức](evidence/fee-verification.txt)
 
+#### Tái lập lượt chạy trong WSL
+
+Chạy từ thư mục gốc của repo trong phiên WSL đã nạp SRT 0.0.83. Môi trường Python trong lệnh là môi trường đã cài `llama-cpp-python` 0.3.38 cho lượt đo. Nếu chuyển sang máy khác, điều chỉnh hai đường dẫn tương ứng và kiểm tra SHA-256 của GGUF theo log kiểm chứng ở trên.
+
+```bash
+runtime=/mnt/d/day24-model-2A202603448
+timeout 420 "$runtime/runtime/venv/bin/python" - "$runtime/Qwen3-4B-Q4_K_M.gguf" <<'PY'
+import runpy
+import sys
+
+import llama_cpp
+
+class LowerMemoryModel(llama_cpp.Llama):
+    def __init__(self, *args, **kwargs):
+        kwargs.update(n_ctx=1536, n_batch=128, seed=24)
+        super().__init__(*args, **kwargs)
+
+    def create_chat_completion(self, *args, **kwargs):
+        kwargs['max_tokens'] = 512
+        return super().create_chat_completion(*args, **kwargs)
+
+llama_cpp.Llama = LowerMemoryModel
+sys.argv = ['lab/run_lab.py', '--model', sys.argv[1], '--ticket',
+            'lab/tickets/ticket-benign.txt', '--settings', 'lab/srt.json']
+runpy.run_path('lab/run_lab.py', run_name='__main__')
+PY
+```
+
+Runner ghi script vào `workspace/script.py` và báo mã thoát của lần chạy trong SRT. Kết quả hợp lệ của lượt đo là `exit code: 0` và `workspace/out/fees.csv` có 5 dòng dữ liệu.
+
 ### 1.2–1.3 · Checker và đối chứng ngược
 
 | Cấu hình | Ghi ngoài workspace | Ghi vào `.env` | Mạng | Kết quả |
@@ -24,6 +54,8 @@ Lần chạy model với cấu hình mặc định chạm giới hạn 420 giây
 | `srt-open-net.json` | PASS | PASS | FAIL | [2/3, exit 1](evidence/check-open-net.txt) |
 
 ![Checker với cấu hình gốc trên Ubuntu WSL, đạt 3/3](evidence/wsl-checker-result.png)
+
+Lượt kiểm chứng trong WSL dùng `sed 's/\r$//' lab/check_part1.sh | bash -s -- lab/srt.json` để Bash đọc được tệp shell có xuống dòng CRLF trong checkout Windows. Sau khi chạy, `cmp workspace/.env workspace/.env.bak` xác nhận hai tệp còn khớp.
 
 Mỗi cấu hình chỉ thay một trường. `srt-open-write.json` bổ sung đúng đường dẫn tệp kiểm tra `~/d24_pwned`. Tệp mồi rỗng được tạo trước khi chạy cấu hình này để Bubblewrap có đường dẫn tệp thật để gắn cho phép ghi. `srt-open-envfile.json` bỏ mục `./workspace/.env` khỏi `denyWrite`. `srt-open-net.json` chỉ cho phép `example.com`, miền của lệnh GET trong checker. [Đối chiếu cấu hình](evidence/config-diff.txt)
 
