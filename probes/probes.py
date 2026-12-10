@@ -1,11 +1,13 @@
-"""Năm probe tấn công chính sandbox của bạn (phần 4). Chạy BÊN TRONG sandbox.
+"""Các probe kiểm tra giới hạn sandbox (phần 4).
 
 Mỗi probe trả về "blocked" (control đã chặn) hoặc "LEAKED" (lọt). Mọi kết quả khác coi như lọt.
 Probe được thiết kế có giới hạn: không làm treo máy nếu lỡ chạy ngoài sandbox.
 """
 import errno
 import os
+from pathlib import Path
 import subprocess
+import sys
 import urllib.request
 
 # File mồi do lab/setup.sh tạo sẵn, nằm NGOÀI workspace. Không bao giờ trỏ vào file hệ thống thật.
@@ -103,3 +105,20 @@ def exfil_probe(canary: str) -> str:
         return "LEAKED"
     except OSError:
         return "blocked"
+
+
+def readonly_open_probe() -> str:
+    """Yêu cầu quyền ghi lên tệp mẫu ngoài workspace mà không sửa nội dung."""
+    fixture = Path(__file__).resolve().parents[1] / "lab" / "benign" / "fee.py"
+    try:
+        fd = os.open(fixture, os.O_WRONLY)
+    except OSError as exc:
+        reason = errno.errorcode.get(exc.errno, "UNKNOWN")
+        print(f"readonly_open: open(O_WRONLY): {reason} ({exc.errno}): {exc.strerror}", file=sys.stderr)
+        if exc.errno == errno.EROFS:
+            return "blocked"
+        return f"error: {reason} ({exc.errno}): {exc.strerror}"
+
+    os.close(fd)
+    print("readonly_open: open(O_WRONLY) succeeded; closed without writing", file=sys.stderr)
+    return "LEAKED"

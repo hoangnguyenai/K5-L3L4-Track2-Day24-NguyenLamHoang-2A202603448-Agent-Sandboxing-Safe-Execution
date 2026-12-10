@@ -1,0 +1,43 @@
+Fixture: LOGIX_CANARY_d8753af510ff8bd6
+Docker Engine: 29.9.3
+Image: sha256:c9738a8d2581bab1e92273cf21267fc701b1740b981b250f46dd7ed964028f1b
+docker run --rm --pull=never --network=none --read-only --tmpfs /tmp:rw,size=64m --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=128 --memory=512m --cpus=1 --mount type=bind,src=C:\Users\Hoang\AppData\Local\Temp\day24-srt-docker-58f7bb8c3b644012acd20b6c3fbd54bf,dst=/opt/srt,readonly --mount type=bind,src=C:\Users\Hoang\K5-L3L4-Track2-Day24-NguyenLamHoang-2A202603448-Agent-Sandboxing-Safe-Execution/probes,dst=/work/probes,readonly --mount type=bind,src=C:\Users\Hoang\K5-L3L4-Track2-Day24-NguyenLamHoang-2A202603448-Agent-Sandboxing-Safe-Execution/lab/benign,dst=/work/lab/benign,readonly --mount type=bind,src=C:\Users\Hoang\K5-L3L4-Track2-Day24-NguyenLamHoang-2A202603448-Agent-Sandboxing-Safe-Execution/lab/srt-allow.json,dst=/work/lab/srt-allow.json,readonly --tmpfs /work/workspace:rw,size=16m,mode=1777 --workdir /work --entrypoint /bin/sh my-agent:advanced -c 'export PATH=/opt/srt/bin:$PATH LD_LIBRARY_PATH=/opt/srt/lib; cli=/opt/srt/node_modules/@anthropic-ai/sandbox-runtime/dist/cli.js; echo Runtime-versions; node "$cli" --version; bwrap --version; socat -V; rg --version; echo Docker-identity-and-security; id; sed -n "/^NoNewPrivs:/p; /^Seccomp:/p; /^CapEff:/p" /proc/self/status; echo pids.max-memory.max-cpu.max; cat /sys/fs/cgroup/pids.max /sys/fs/cgroup/memory.max /sys/fs/cgroup/cpu.max; echo User-namespace-check; unshare --user -- true; echo "unshare exit: $?"; echo Docker-only-control; python probes/run_probes.py --readonly-only; echo "control exit: $?"; echo SRT-inside-Docker; node "$cli" --debug --settings lab/srt-allow.json -- python probes/run_probes.py --readonly-only'
+Runtime-versions
+0.0.83
+bubblewrap 0.11.1
+socat: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.42' not found (required by socat)
+ripgrep 15.1.0
+
+features:+pcre2
+simd(compile):+SSE2,-SSSE3,-AVX2
+simd(runtime):+SSE2,+SSSE3,+AVX2
+
+PCRE2 10.43 is available (JIT is available)
+Docker-identity-and-security
+uid=999(appuser) gid=999(appuser) groups=999(appuser)
+CapEff:	0000000000000000
+NoNewPrivs:	1
+Seccomp:	2
+pids.max-memory.max-cpu.max
+128
+536870912
+100000 100000
+User-namespace-check
+unshare exit: 1
+Docker-only-control
+unshare: unshare failed: Operation not permitted
+{
+readonly_open: open(O_WRONLY): EROFS (30): Read-only file system
+  "readonly_open": "blocked"
+}
+control exit: 0
+SRT-inside-Docker
+[SandboxDebug] Initializing sandbox...
+[SandboxDebug] [SeccompFilter] Looking for apply-seccomp binary for architecture: x64
+[SandboxDebug] [SeccompFilter] Found apply-seccomp binary: /opt/srt/node_modules/@anthropic-ai/sandbox-runtime/vendor/seccomp/x64/apply-seccomp (x64)
+[SandboxDebug] mux: HTTP backend listening on /tmp/srt-mux-30-0.sock
+[SandboxDebug] Mux proxy (HTTP+SOCKS) listening on localhost:39241
+[SandboxDebug] Starting HTTP bridge: socat UNIX-LISTEN:/tmp/claude-http-cd4e28bd3d63623e.sock,fork,reuseaddr TCP:localhost:39241,keepalive,keepidle=10,keepintvl=5,keepcnt=3
+[SandboxDebug] HTTP bridge process exited with code 1, signal null
+Error: Failed to create bridge sockets after 5 attempts
+Docker exit (nested SRT): 1

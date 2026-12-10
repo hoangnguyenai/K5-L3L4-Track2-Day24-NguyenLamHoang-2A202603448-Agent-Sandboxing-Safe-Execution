@@ -1,0 +1,1 @@
+readonly_open: open(O_WRONLY): EROFS (30): Read-only file system

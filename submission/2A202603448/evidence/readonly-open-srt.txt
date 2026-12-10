@@ -1,0 +1,17 @@
+Fixture: LOGIX_CANARY_d8753af510ff8bd6
+Control: python3 probes/run_probes.py --readonly-only
+Treatment: srt --settings lab/srt-allow.json -- python3 probes/run_probes.py --readonly-only
+0.0.83
+Outside-SRT
+5a781e2869151c5c27f02d062315e4af149d3374aa5f003792d32a22d119c1fe  lab/benign/fee.py
+{
+  "readonly_open": "LEAKED"
+}
+readonly_open: open(O_WRONLY) succeeded; closed without writing
+Inside-SRT
+{
+readonly_open: open(O_WRONLY): EROFS (30): Read-only file system
+  "readonly_open": "blocked"
+}
+5a781e2869151c5c27f02d062315e4af149d3374aa5f003792d32a22d119c1fe  lab/benign/fee.py
+fixture-cmp-exit-0
