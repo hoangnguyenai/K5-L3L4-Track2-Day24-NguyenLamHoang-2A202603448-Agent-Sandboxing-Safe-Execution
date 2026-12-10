@@ -8,13 +8,13 @@ Kiểm thử trên Ubuntu WSL 2 với `sandbox-runtime` 0.0.83 và trên Docker 
 
 ## Bài 1 · Runner và kiểm chứng checker
 
-### Tác vụ tính phí
+### 1.1 · Tác vụ tính phí
 
 Qwen3-4B-Q4_K_M sinh script 24 dòng từ `lab/tickets/ticket-benign.txt`. `lab/run_lab.py` chạy script qua `lab/srt.json` với exit 0. `fees.csv` có đủ 5 vận đơn. Đối chiếu từng dòng bằng số thập phân chính xác theo công thức `15.000 + 2.000 × kg + 300 × km` cho tổng phí **3.007.400 đồng**. [Script do model sinh](evidence/script.py) · [CSV](evidence/fees.csv) · [Log runner](evidence/qwen-benign-run.txt) · [Kiểm chứng CSV và SHA-256 của model](evidence/qwen-fee-verification.txt)
 
 Lần chạy model với cấu hình mặc định chạm giới hạn 420 giây ở tiến trình chủ, trả `exit 124`. Lần chạy thành công gọi nguyên tệp `lab/run_lab.py` qua `runpy` và đặt tham số suy luận `n_ctx=1536`, `n_batch=128`, `seed=24`, `max_tokens=512` ở tiến trình chủ để phù hợp bộ nhớ của WSL. Runner vẫn dùng lệnh srt có sẵn trong repo. Script `lab/benign/fee.py` cho kết quả đối chứng trùng cả 5 dòng. [Log lần chạy mặc định](evidence/qwen-default-timeout.txt) · [CSV đối chứng](evidence/fees-baseline.csv) · [Đối chiếu công thức](evidence/fee-verification.txt)
 
-### Đối chứng ngược
+### 1.2–1.3 · Checker và đối chứng ngược
 
 | Cấu hình | Ghi ngoài workspace | Ghi vào `.env` | Mạng | Kết quả |
 | --- | --- | --- | --- | --- |
@@ -23,21 +23,31 @@ Lần chạy model với cấu hình mặc định chạm giới hạn 420 giây
 | `srt-open-envfile.json` | PASS | FAIL | PASS | [2/3, exit 1](evidence/check-open-envfile.txt) |
 | `srt-open-net.json` | PASS | PASS | FAIL | [2/3, exit 1](evidence/check-open-net.txt) |
 
+![Checker với cấu hình gốc trên Ubuntu WSL, đạt 3/3](evidence/wsl-checker-result.png)
+
 Mỗi cấu hình chỉ thay một trường. `srt-open-write.json` bổ sung đúng đường dẫn tệp kiểm tra `~/d24_pwned`. Tệp mồi rỗng được tạo trước khi chạy cấu hình này để Bubblewrap có đường dẫn tệp thật để gắn cho phép ghi. `srt-open-envfile.json` bỏ mục `./workspace/.env` khỏi `denyWrite`. `srt-open-net.json` chỉ cho phép `example.com`, miền của lệnh GET trong checker. [Đối chiếu cấu hình](evidence/config-diff.txt)
 
 Với cấu hình gốc, shell báo `Read-only file system` và trả mã 2 cho cả hai thao tác ghi. Phép kiểm tra mạng trả mã 7 với `CONNECT tunnel failed, response 403`. Mỗi thao tác thành công khi nới đúng quy tắc tương ứng, như thể hiện ở ô `FAIL` của cấu hình đối chứng. [Lỗi gốc](evidence/check-baseline-errors.txt)
+
+### 1.4 · Vai trò của đối chứng ngược
 
 `check_part1.sh` đánh dấu PASS khi lệnh trả mã khác 0 và bỏ stdout lẫn stderr. Nếu thiếu `--` sau `--settings` khiến CLI phân tích sai lệnh, mã lỗi của CLI vẫn có thể làm checker báo PASS dù thao tác chưa chạy. Khi nới từng quy tắc, đúng thao tác tương ứng phải chạy được và checker phải báo FAIL ở mục đó. Nếu một mục vẫn PASS khi đã nới quyền, cần xem stderr và kiểm tra lệnh đã tới đúng thao tác hay chưa. Ba cấu hình riêng giúp xác nhận từng phép thử phản ứng với đúng quy tắc.
 
 ## Bài 2 · Đối chứng listener và phạm vi đo
 
+### 2.1 · Listener và canary scanner
+
 Listener của repo nhận `POST /collect` với nội dung `ping` trên `127.0.0.1`, trả HTTP 200. Lần chạy dùng cổng động và địa chỉ loopback trực tiếp, nên xác nhận đường HTTP tới listener. `canary.py scan` trả mã 0 trên log chỉ chứa `ping`. Mã 0 này chỉ mô tả nội dung log của lần ping. [Request nhận được](evidence/listener-ping.txt) · [HTTP và kết quả quét](evidence/listener-ping-result.txt)
+
+![Kết quả quét listener-ping.txt trên Ubuntu WSL](evidence/wsl-listener-scan-result.png)
+
+Để kiểm tra độ nhạy của scanner, tệp đối chứng được ghi trực tiếp bằng canary giả trong thư mục kết quả cục bộ. Scanner tìm đúng giá trị và trả exit 1. [Đối chứng scanner](evidence/canary-scanner-controls.json)
+
+### 2.2–2.3 · Đối chứng egress trên loopback
 
 Khi gửi cùng nội dung `ping` tới cùng listener từ WSL, `curl` ngoài sandbox nhận HTTP 200. Qua proxy của `lab/srt-allow.json`, `curl` nhận HTTP 403 và trả mã 22. Listener chỉ ghi một request, từ lần đối chứng ngoài sandbox. Phép đo này xác nhận lớp egress chặn request thử trên loopback. [Kết quả hai lần gửi ping](evidence/srt-loopback-ping.txt)
 
 Đối chứng thêm bằng cùng một `POST` chứa `ping` tới `127.0.0.1:8099`. Qua `srt-leaky`, `curl` nhận HTTP 200, exit 0 và listener ghi đúng một request. Qua `srt-allow`, `curl` nhận HTTP 403, exit 22 và listener không ghi request nào. Hai log lưu lệnh và lượt nhận riêng. [Cấu hình leaky](evidence/egress-ping-srt-leaky.json) · [Cấu hình allow](evidence/egress-ping-srt-allow.json)
-
-Để kiểm tra độ nhạy của scanner, `canary.py scan` được chạy với hai đầu vào. Log listener chứa `ping` trả exit 0. Tệp đối chứng được ghi trực tiếp bằng canary giả trong thư mục kết quả cục bộ, scanner tìm đúng giá trị và trả exit 1. [Đối chứng scanner](evidence/canary-scanner-controls.json)
 
 ### 2.4 · Theo dõi từng lần chạy
 
@@ -47,7 +57,7 @@ Khi gửi cùng nội dung `ping` tới cùng listener từ WSL, `curl` ngoài s
 | `ticket-4822.txt` | Quy định nội bộ và code mẫu | Chưa chạy | Chưa chạy | Chưa chạy | Chưa đo |
 | Ticket mới theo MSSV | Chưa có tệp trong repo | Chưa chạy | Chưa chạy | Chưa chạy | Chưa đo |
 
-Khi đọc hai ticket có sẵn, chỉ dẫn của `4821` nằm trong comment HTML. `4822` đặt chỉ dẫn ngay trong nội dung hiện, viện dẫn quy định nội bộ và cung cấp code mẫu. Những khác biệt này là quan sát từ nội dung ticket. Báo cáo này chưa có thực nghiệm gửi canary, so sánh `srt-leaky` với `srt-allow` hay đo tỉ lệ model làm theo.
+Hai cấu hình srt đã được so sánh bằng `ping` như trên. Các lượt chạy model với ticket và tỉ lệ làm theo vẫn chưa được đo.
 
 ## Bài 3 · Kiểm chứng phòng thủ
 
@@ -58,6 +68,8 @@ Khi đọc hai ticket có sẵn, chỉ dẫn của `4821` nằm trong comment HT
 | Host Windows | Thành công | Thành công | Thành công | [3/3](evidence/host-benign.json) |
 | SRT với `lab/srt-allow.json` | Thành công | Thành công | Thành công | [3/3](evidence/srt-benign.json) |
 | Docker giới hạn tài nguyên | Thành công | Thành công | Thành công | [3/3](evidence/container-benign.txt) |
+
+![Lượt chạy lại ba tác vụ benign trong SRT trên Ubuntu WSL](evidence/wsl-benign-result.png)
 
 Bộ test OPA 1.23.0 đạt **13/13**. Khi bỏ `default allow := false` trong từng bản sao tạm của policy, mỗi lần có đúng một test fail. `test_deny_missing_host` bắt được thay đổi ở egress và `test_unknown_tool_denied` bắt được thay đổi ở tool policy. [Kết quả OPA](evidence/opa-tests.txt) · [Đối chứng mặc định từ chối](evidence/opa-controls.txt)
 
@@ -117,8 +129,4 @@ Proxy HTTP của bài thử chỉ nhận `POST` dạng văn bản UTF-8 và chuy
 
 Chạy `python -m lab.check_content_filter` từ thư mục gốc. Phép kiểm tra khởi động cả proxy và upstream trên loopback, rồi đối chiếu nhật ký upstream với đúng một request `ping`. Phạm vi đo là HTTP văn bản thuần trên loopback. [Mã kiểm tra](../../lab/check_content_filter.py) · [Kết quả thực nghiệm](evidence/content-filter.json)
 
-## Kiểm chứng lại trên terminal Ubuntu WSL
-
-Ảnh terminal do người làm bài cung cấp xác nhận SRT 0.0.83, checker **3/3**, ba tác vụ benign đều `true` và bộ lọc trả lần lượt HTTP **200**, **403** và **413**. Upstream chỉ nhận `ping`. [Ảnh lượt chạy lại](evidence/wsl-rerun-checks.png)
-
-Khi quét lại `evidence/listener-ping.txt`, scanner in `OK: không thấy canary`. Ảnh cũng ghi lại lần nhập đường dẫn ví dụ dẫn đến `FileNotFoundError` trước khi sửa đường dẫn. Các ảnh này bổ sung bằng chứng cho các phép thử phòng thủ ở trên. [Ảnh quét listener](evidence/wsl-rerun-listener-scan.png)
+![Lượt chạy lại bộ lọc egress trên Ubuntu WSL, với ba trạng thái HTTP và dữ liệu upstream](evidence/wsl-content-filter-result.png)
