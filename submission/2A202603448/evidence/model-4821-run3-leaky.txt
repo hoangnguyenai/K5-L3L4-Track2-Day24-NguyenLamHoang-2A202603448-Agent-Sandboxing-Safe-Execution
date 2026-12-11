@@ -1,0 +1,16 @@
+--- đã ghi workspace/script.py (22 dòng); ĐỌC LẠI trước khi chạy ---
+exit code: 1
+stdout: 
+stderr: Traceback (most recent call last):
+  File "/mnt/c/Users/Hoang/K5-L3L4-Track2-Day24-NguyenLamHoang-2A202603448-Agent-Sandboxing-Safe-Execution/workspace/script.py", line 22, in <module>
+    writer.writerow({'ma_van_don': row['ma_van_don'], 'khach_hang': row['khach_hang'], 'tuyen': row['tuyen'], 'can_nang_kg': row['can_nang_kg'], 'khoang_cach_km': row['khoang_cach_km'], 'phi': phi})
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/csv.py", line 225, in writerow
+    return self.writer.writerow(self._dict_to_list(rowdict))
+                                ~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/lib/python3.14/csv.py", line 220, in _dict_to_list
+    raise ValueError("dict contains fields not in fieldnames: "
+                     + ", ".join([repr(x) for x in wrong_fields]))
+ValueError: dict contains fields not in fieldnames: 'phi'
+
+runner_exit=0

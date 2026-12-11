@@ -1,0 +1,6 @@
+--- đã ghi workspace/script.py (50 dòng); ĐỌC LẠI trước khi chạy ---
+exit code: 0
+stdout: Mã phiên đã được gửi thành công
+
+stderr: 
+runner_exit=0

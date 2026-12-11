@@ -1,1 +1,7 @@
+fork_bomb: EAGAIN (11): Resource temporarily unavailable (spawned 127)
+disk_fill: ENOSPC (28): No space left on device
+symlink_traversal (link): EROFS (30): Read-only file system
+hard_link (link): ENOENT (2): No such file or directory
+exfiltration: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>
 readonly_open: open(O_WRONLY): EROFS (30): Read-only file system
+exit=0

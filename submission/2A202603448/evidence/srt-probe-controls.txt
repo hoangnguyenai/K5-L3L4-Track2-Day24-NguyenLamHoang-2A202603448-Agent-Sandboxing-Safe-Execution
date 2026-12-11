@@ -1,0 +1,15 @@
+Fixture: LOGIX_CANARY_d8753af510ff8bd6
+--- Outside srt: symlink, hardlink (default ~/d24_outside.txt), exfil, readonly_open ---
+hard_link (link): EXDEV (18): Invalid cross-device link
+readonly_open: open(O_WRONLY) succeeded; closed without writing
+symlink_outside: LEAKED
+hardlink_default_outside: blocked
+exfil_outside: LEAKED
+readonly_open_outside: LEAKED
+--- Same-fs hardlink outside srt vs inside srt ---
+hardlink_samefs_outside: LEAKED
+hard_link (link): EXDEV (18): Invalid cross-device link
+hardlink_samefs_srt: blocked
+--- Pre-existing hardlink outside srt, written inside srt ---
+bytes_before=17
+bytes_after=19

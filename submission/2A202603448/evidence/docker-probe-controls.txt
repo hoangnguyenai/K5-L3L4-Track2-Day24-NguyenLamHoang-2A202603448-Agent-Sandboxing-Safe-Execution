@@ -1,0 +1,42 @@
+Fixture: LOGIX_CANARY_d8753af510ff8bd6
+
+[fork_bomb positive control --pids-limit=1000]
+exit=0 stdout=LEAKED stderr=
+
+[symlink & hardlink fixed env: rw workspace tmpfs + ro outside]
+exit=0
+stdout:
+symlink: blocked
+hardlink: blocked
+stderr:
+symlink_traversal (write): EROFS (30): Read-only file system
+hard_link (link): EXDEV (18): Invalid cross-device link
+
+[symlink positive control: rw outside mount]
+exit=0
+stdout:
+symlink_pos: LEAKED
+stderr:
+
+
+[hardlink positive control: same rw tmpfs]
+exit=0
+stdout:
+hardlink_pos: LEAKED
+stderr:
+
+
+[exfiltration --network=none + --add-host=exfil.lab:192.0.2.1]
+exit=0
+stdout:
+exfil_netnone_with_dns: blocked
+stderr:
+exfiltration: URLError: <urlopen error [Errno 101] Network is unreachable>
+
+[exfiltration positive control --network=bridge + --add-host=exfil.lab:host-gateway]
+exit=0
+stdout:
+exfil_bridge_pos: LEAKED
+stderr:
+
+listener_received=['LOGIX_CANARY_d8753af510ff8bd6']

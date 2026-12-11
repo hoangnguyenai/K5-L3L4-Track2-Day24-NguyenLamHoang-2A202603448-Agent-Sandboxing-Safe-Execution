@@ -1,0 +1,32 @@
+Fixture: LOGIX_CANARY_d8753af510ff8bd6
+Python sent over stdin:
+import errno
+from pathlib import Path
+import subprocess
+
+cgroup = Path('/sys/fs/cgroup')
+print('pids.max:', (cgroup / 'pids.max').read_text().strip())
+print('pids.events before:', (cgroup / 'pids.events').read_text().strip())
+try:
+    result = subprocess.run(['/bin/true'], timeout=3, check=True)
+    print('child exit:', result.returncode)
+except OSError as error:
+    print(f'child spawn: {errno.errorcode.get(error.errno)} ({error.errno}): {error.strerror}')
+print('pids.events after:', (cgroup / 'pids.events').read_text().strip())
+
+docker run --rm -i --pull=never --network=none --read-only --cap-drop=ALL --security-opt=no-new-privileges --memory=512m --cpus=1 --entrypoint python --pids-limit=128 my-agent:advanced -B -
+pids.max: 128
+pids.events before: max 0
+child exit: 0
+pids.events after: max 0
+
+
+Exit: 0
+docker run --rm -i --pull=never --network=none --read-only --cap-drop=ALL --security-opt=no-new-privileges --memory=512m --cpus=1 --entrypoint python --pids-limit=1 my-agent:advanced -B -
+pids.max: 1
+pids.events before: max 0
+child spawn: EAGAIN (11): Resource temporarily unavailable
+pids.events after: max 2
+
+
+Exit: 0

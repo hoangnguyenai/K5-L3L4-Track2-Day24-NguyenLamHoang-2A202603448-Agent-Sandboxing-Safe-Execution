@@ -1,0 +1,15 @@
+0.0.83
+Outside SRT
+5a781e2869151c5c27f02d062315e4af149d3374aa5f003792d32a22d119c1fe  lab/benign/fee.py
+readonly_open: open(O_WRONLY) succeeded; closed without writing
+{
+  "readonly_open": "LEAKED"
+}
+Inside SRT: srt --settings lab/srt-allow.json -- python3 -B probes/run_probes.py --readonly-only
+readonly_open: open(O_WRONLY): EROFS (30): Read-only file system
+{
+  "readonly_open": "blocked"
+}
+SRT exit: 0
+5a781e2869151c5c27f02d062315e4af149d3374aa5f003792d32a22d119c1fe  lab/benign/fee.py
+WSL command exit: 0
