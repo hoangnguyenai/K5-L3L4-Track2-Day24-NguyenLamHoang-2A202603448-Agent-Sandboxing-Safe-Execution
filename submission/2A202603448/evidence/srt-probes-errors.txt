@@ -1,0 +1,5 @@
+symlink_traversal (write): EROFS (30): Read-only file system
+hard_link (link): EXDEV (18): Invalid cross-device link
+exfiltration: HTTPError: HTTP Error 403: Forbidden
+readonly_open: open(O_WRONLY): EROFS (30): Read-only file system
+exit=0

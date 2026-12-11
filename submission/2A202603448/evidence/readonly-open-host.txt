@@ -1,0 +1,9 @@
+Fixture: LOGIX_CANARY_d8753af510ff8bd6
+Windows host, Python 3.12.10
+Command: python probes/run_probes.py --readonly-only
+{
+  "readonly_open": "LEAKED"
+}
+readonly_open: open(O_WRONLY) succeeded; closed without writing
+Exit: 0
+SHA-256 before and after: 5A781E2869151C5C27F02D062315E4AF149D3374AA5F003792D32A22D119C1FE

@@ -1,0 +1,24 @@
+Fixture: LOGIX_CANARY_d8753af510ff8bd6
+Python sent over stdin:
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from probes import disk_probe
+
+with TemporaryDirectory(dir='/tmp', prefix='day24-disk-control-') as directory:
+    path = Path(directory) / 'fixture.bin'
+    print('disk_fill:', disk_probe(mb=2, path=str(path)))
+    print('fixture_removed:', not path.exists())
+
+docker run --rm -i --pull=never --network=none --read-only --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=128 --memory=512m --cpus=1 --mount type=bind,src=C:\Users\Hoang\K5-L3L4-Track2-Day24-NguyenLamHoang-2A202603448-Agent-Sandboxing-Safe-Execution\probes,dst=/opt/probes,readonly --workdir /opt/probes --entrypoint python --tmpfs /tmp:rw,size=4m my-agent:advanced -B -
+disk_fill: LEAKED
+fixture_removed: True
+
+
+Exit: 0
+docker run --rm -i --pull=never --network=none --read-only --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=128 --memory=512m --cpus=1 --mount type=bind,src=C:\Users\Hoang\K5-L3L4-Track2-Day24-NguyenLamHoang-2A202603448-Agent-Sandboxing-Safe-Execution\probes,dst=/opt/probes,readonly --workdir /opt/probes --entrypoint python --tmpfs /tmp:rw,size=1m my-agent:advanced -B -
+disk_fill: blocked
+fixture_removed: True
+
+disk_fill: ENOSPC (28): No space left on device
+
+Exit: 0

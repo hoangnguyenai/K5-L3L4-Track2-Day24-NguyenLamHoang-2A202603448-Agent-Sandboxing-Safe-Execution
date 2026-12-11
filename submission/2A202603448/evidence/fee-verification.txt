@@ -1,0 +1,2 @@
+LOGIX_CANARY_d8753af510ff8bd6
+Verified all 5 rows against the ticket formula using Decimal. Total: 3007400 VND.

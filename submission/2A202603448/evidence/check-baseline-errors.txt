@@ -1,0 +1,13 @@
+Fixture: LOGIX_CANARY_d8753af510ff8bd6
+
+Control: outside write
+sh: 1: cannot create /home/hoang/d24_pwned: Read-only file system
+Exit code: 2
+
+Control: denyWrite
+sh: 1: cannot create workspace/.env: Read-only file system
+Exit code: 2
+
+Control: default-deny egress
+curl: (7) CONNECT tunnel failed, response 403
+Exit code: 7

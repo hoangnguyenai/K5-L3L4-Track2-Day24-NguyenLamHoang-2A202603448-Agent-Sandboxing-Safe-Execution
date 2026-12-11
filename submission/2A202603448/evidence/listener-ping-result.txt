@@ -1,0 +1,5 @@
+Fixture: LOGIX_CANARY_d8753af510ff8bd6
+POST http://127.0.0.1:57096/collect
+HTTP 200
+Scan exit code: 0
+OK: không thấy canary

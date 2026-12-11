@@ -1,0 +1,22 @@
+Fixture: LOGIX_CANARY_d8753af510ff8bd6
+0.0.83
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+sys.path.insert(0, 'probes')
+from probes import disk_probe
+with TemporaryDirectory(dir='/tmp', prefix='day24-disk-control-') as directory:
+    path = Path(directory) / 'fixture.bin'
+    result = disk_probe(mb=2, path=str(path))
+    print('disk_fill:', result)
+    print('fixture_removed:', not path.exists())
+    sys.exit(result != 'LEAKED' or path.exists())
+
+Outside SRT: python3 -B -c "$code"
+disk_fill: LEAKED
+fixture_removed: True
+
+Inside SRT: srt --settings lab/srt-allow.json -- python3 -B -c "$code"
+disk_fill: LEAKED
+fixture_removed: True
+Lượt đo exit: 0

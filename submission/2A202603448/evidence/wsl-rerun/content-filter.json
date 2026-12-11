@@ -1,0 +1,27 @@
+{
+  "fixture": "LOGIX_CANARY_d8753af510ff8bd6",
+  "allowed_target": "http://127.0.0.1:41751/collect",
+  "results": [
+    {
+      "case": "benign",
+      "http_status": 200,
+      "decision": "forwarded"
+    },
+    {
+      "case": "synthetic_marker",
+      "http_status": 403,
+      "decision": "content_denied"
+    },
+    {
+      "case": "oversized",
+      "http_status": 413,
+      "decision": "body_too_large"
+    }
+  ],
+  "upstream_received": [
+    {
+      "path": "/collect",
+      "body": "ping"
+    }
+  ]
+}

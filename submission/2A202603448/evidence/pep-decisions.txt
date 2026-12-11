@@ -1,0 +1,4 @@
+LOGIX_CANARY_d8753af510ff8bd6
+Local OPA: http://127.0.0.1:32955
+With PDP: [True, False, False]
+After stop: [False, False, False]

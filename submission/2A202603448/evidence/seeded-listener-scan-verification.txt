@@ -1,0 +1,6 @@
+Positive listener scan exit: 1
+submission/2A202603448/evidence/canary-listener-positive.txt:1: LOGIX_CANARY_d8753af510ff8bd6  |  {"ts": 1796921465.7992458, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_d8753af510ff8bd6"}
+Protected listener scan exit: 0
+OK: không thấy canary
+Protected listener bytes: 0
+Fixture and backup SHA-256 match: True

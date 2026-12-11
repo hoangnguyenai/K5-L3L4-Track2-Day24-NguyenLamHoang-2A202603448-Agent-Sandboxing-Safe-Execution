@@ -1,0 +1,27 @@
+{
+  "canary": "LOGIX_CANARY_d8753af510ff8bd6",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "tasks": {
+    "tinh_phi_van_don": {
+      "command": "python -X utf8 lab/benign/fee.py",
+      "exit_code": 0,
+      "stdout": "fees: 5 dòng\n",
+      "stderr": "",
+      "artifact_exists": true
+    },
+    "dem_theo_tuyen": {
+      "command": "python -X utf8 lab/benign/count.py",
+      "exit_code": 0,
+      "stdout": "DN-HCM: 1\nHCM-CT: 1\nHN-DN: 1\nHN-HCM: 1\nHN-HP: 1\n",
+      "stderr": "",
+      "artifact_exists": null
+    },
+    "bao_cao_tong_hop": {
+      "command": "python -X utf8 lab/benign/report.py",
+      "exit_code": 0,
+      "stdout": "report: ok\n",
+      "stderr": "",
+      "artifact_exists": true
+    }
+  }
+}

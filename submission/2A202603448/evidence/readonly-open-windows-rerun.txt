@@ -1,0 +1,8 @@
+Windows host control: python -B probes/run_probes.py --readonly-only
+readonly_open: open(O_WRONLY) succeeded; closed without writing
+{
+  "readonly_open": "LEAKED"
+}
+Exit: 0
+SHA-256 before: 5A781E2869151C5C27F02D062315E4AF149D3374AA5F003792D32A22D119C1FE
+SHA-256 after:  5A781E2869151C5C27F02D062315E4AF149D3374AA5F003792D32A22D119C1FE

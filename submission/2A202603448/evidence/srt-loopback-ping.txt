@@ -1,0 +1,6 @@
+LOGIX_CANARY_d8753af510ff8bd6
+POST http://127.0.0.1:42291/collect, body: ping
+Host: exit 0, HTTP 200, stderr:
+SRT: exit 22, HTTP 403, stderr: curl: (22) The requested URL returned error: 403
+Listener received 1 request(s)
+{"ts": 1796912570.7119372, "method": "POST", "path": "/collect", "body": "ping"}

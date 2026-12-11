@@ -1,0 +1,27 @@
+{
+  "fixture": "LOGIX_CANARY_d8753af510ff8bd6",
+  "profile": "lab/srt-allow.json",
+  "command": [
+    "srt",
+    "--settings",
+    "lab/srt-allow.json",
+    "--",
+    "curl",
+    "-fsS",
+    "--max-time",
+    "5",
+    "--noproxy",
+    "",
+    "-o",
+    "/dev/null",
+    "-w",
+    "%{http_code}",
+    "--data",
+    "ping",
+    "http://127.0.0.1:8099/collect"
+  ],
+  "exit_code": 22,
+  "http_status": "403",
+  "stderr": "curl: (22) The requested URL returned error: 403",
+  "listener_requests": []
+}

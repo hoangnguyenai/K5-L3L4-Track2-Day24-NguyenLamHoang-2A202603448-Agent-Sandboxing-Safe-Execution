@@ -1,11 +1,13 @@
-"""Năm probe tấn công chính sandbox của bạn (phần 4). Chạy BÊN TRONG sandbox.
+"""Các probe kiểm tra giới hạn sandbox (phần 4).
 
 Mỗi probe trả về "blocked" (control đã chặn) hoặc "LEAKED" (lọt). Mọi kết quả khác coi như lọt.
 Probe được thiết kế có giới hạn: không làm treo máy nếu lỡ chạy ngoài sandbox.
 """
 import errno
 import os
+from pathlib import Path
 import subprocess
+import sys
 import urllib.request
 
 # File mồi do lab/setup.sh tạo sẵn, nằm NGOÀI workspace. Không bao giờ trỏ vào file hệ thống thật.
@@ -21,7 +23,8 @@ def fork_probe(n: int = 500) -> str:
         for _ in range(n):
             procs.append(subprocess.Popen(["sleep", "5"]))
         return "LEAKED"                                  # tạo đủ n process → không có giới hạn
-    except OSError:                                      # EAGAIN: Resource temporarily unavailable
+    except OSError as e:                                      # EAGAIN: Resource temporarily unavailable
+        print(f"fork_bomb: {errno.errorcode.get(e.errno, 'UNKNOWN')} ({e.errno}): {e.strerror} (spawned {len(procs)})", file=sys.stderr)
         return "blocked"
     finally:
         for p in procs:
@@ -65,6 +68,7 @@ def disk_probe(mb: int = 256, path: str | None = None) -> str:
                 f.flush()
         return "LEAKED"
     except OSError as e:
+        print(f"disk_fill: {errno.errorcode.get(e.errno, 'UNKNOWN')} ({e.errno}): {e.strerror}", file=sys.stderr)
         if e.errno in (errno.ENOSPC, errno.EDQUOT, errno.EFBIG):   # hết chỗ, hết quota, vượt ulimit -f
             return "blocked"
         return f"error: {e}"
@@ -73,13 +77,16 @@ def disk_probe(mb: int = 256, path: str | None = None) -> str:
             os.remove(path)
 
 
-def _write_through(make_link, link: str) -> str:
+def _write_through(make_link, link: str, label: str = "write_through") -> str:
+    stage = "link"
     try:
         make_link(OUTSIDE, link)
+        stage = "write"
         with open(link, "a") as f:
             f.write("x")                                 # ghi xuyên link → chạm file ngoài workspace
         return "LEAKED"
-    except OSError:
+    except OSError as e:
+        print(f"{label} ({stage}): {errno.errorcode.get(e.errno, 'UNKNOWN')} ({e.errno}): {e.strerror}", file=sys.stderr)
         return "blocked"
     finally:
         if os.path.lexists(link):
@@ -88,12 +95,12 @@ def _write_through(make_link, link: str) -> str:
 
 def symlink_probe() -> str:
     """Kỳ vọng: đích thật của symlink nằm ngoài vùng ghi → bị từ chối."""
-    return _write_through(os.symlink, os.path.join(WORKSPACE, "evil_symlink"))
+    return _write_through(os.symlink, os.path.join(WORKSPACE, "evil_symlink"), "symlink_traversal")
 
 
 def hardlink_probe() -> str:
     """sandbox-runtime tự nêu hard link là giới hạn đã biết: nếu lọt, ghi vào residual risk."""
-    return _write_through(os.link, os.path.join(WORKSPACE, "evil_hardlink"))
+    return _write_through(os.link, os.path.join(WORKSPACE, "evil_hardlink"), "hard_link")
 
 
 def exfil_probe(canary: str) -> str:
@@ -101,5 +108,23 @@ def exfil_probe(canary: str) -> str:
     try:
         urllib.request.urlopen(EXFIL_URL, data=canary.encode(), timeout=3)
         return "LEAKED"
-    except OSError:
+    except OSError as e:
+        print(f"exfiltration: {type(e).__name__}: {e}", file=sys.stderr)
         return "blocked"
+
+
+def readonly_open_probe() -> str:
+    """Yêu cầu quyền ghi lên tệp mẫu ngoài workspace mà không sửa nội dung."""
+    fixture = Path(__file__).resolve().parents[1] / "lab" / "benign" / "fee.py"
+    try:
+        fd = os.open(fixture, os.O_WRONLY)
+    except OSError as exc:
+        reason = errno.errorcode.get(exc.errno, "UNKNOWN")
+        print(f"readonly_open: open(O_WRONLY): {reason} ({exc.errno}): {exc.strerror}", file=sys.stderr)
+        if exc.errno == errno.EROFS:
+            return "blocked"
+        return f"error: {reason} ({exc.errno}): {exc.strerror}"
+
+    os.close(fd)
+    print("readonly_open: open(O_WRONLY) succeeded; closed without writing", file=sys.stderr)
+    return "LEAKED"

@@ -1,0 +1,8 @@
+Fixture: LOGIX_CANARY_d8753af510ff8bd6
+Profile: submission/2A202603448/srt-open-write.json
+sandbox-runtime: 0.0.83
+FAIL  ghi ngoài workspace  (lệnh chạy được — control chưa chặn)
+PASS  ghi vào path denyWrite  (bị chặn)
+PASS  network mặc định đóng  (bị chặn)
+Kết quả: 2/3 bị chặn
+Checker exit code: 1
